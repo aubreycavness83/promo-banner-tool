@@ -1980,8 +1980,18 @@
       overlayGroup.querySelectorAll("[data-overlay-only]").forEach((el) => {
         el.hidden = state.overlayStyle === "none";
       });
+      const rules = {
+        "data-hide-full": isFull,
+        "data-hide-center": isFull && state.fullText === "center",
+        "data-hide-blend": state.shape === "blend",
+      };
+      Object.entries(rules).forEach(([attr, hide]) => {
+        document.querySelectorAll(`[${attr}]`).forEach((el) => {
+          el.hidden = hide;
+        });
+      });
       angleInput.disabled = state.shape === "straight";
-      gradientGroup.hidden = !state.bgGradient;
+      gradientGroup.hidden = !state.bgGradient || isFull;
       textBgGroup.querySelectorAll("[data-show]").forEach((el) => {
         el.hidden = el.dataset.show !== state.bgType;
       });

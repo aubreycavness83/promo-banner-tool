@@ -361,7 +361,10 @@ body {
 }
 
 .pb-field[hidden],
-.pb-swatch[hidden] {
+.pb-swatch[hidden],
+.pb-check[hidden],
+.pb-btn[hidden],
+.pb-group__hint[hidden] {
   display: none;
 }
 

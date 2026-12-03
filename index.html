@@ -52,7 +52,7 @@
         </span>
         Redo
       </button>
-      <button class="pb-btn" type="button" id="btn-swap">
+      <button class="pb-btn" type="button" id="btn-swap" data-hide-full>
         <span class="material-symbols-outlined" aria-hidden="true">
           swap_horiz
         </span>
@@ -272,7 +272,7 @@
                 </label>
               </div>
             </div>
-            <div class="pb-field">
+            <div class="pb-field" data-hide-center>
               <label class="pb-field__label" for="ctl-dsplit">
                 Desktop image width
                 <output class="pb-field__value" for="ctl-dsplit"></output>
@@ -287,7 +287,7 @@
                 data-unit="%"
               >
             </div>
-            <div class="pb-field">
+            <div class="pb-field" data-hide-center>
               <label class="pb-field__label" for="ctl-msplit">
                 Mobile image height
                 <output class="pb-field__value" for="ctl-msplit"></output>
@@ -428,7 +428,7 @@
                 data-unit="°"
               >
             </div>
-            <div class="pb-field">
+            <div class="pb-field" data-hide-blend>
               <label class="pb-field__label" for="ctl-accent-w">
                 Accent line
                 <output class="pb-field__value" for="ctl-accent-w"></output>
@@ -443,7 +443,7 @@
                 data-unit="px"
               >
             </div>
-            <label class="pb-swatch">
+            <label class="pb-swatch" data-hide-blend>
               <input class="pb-color" type="color" data-bind="accentColor">
               <span>Accent line color</span>
             </label>
@@ -1003,7 +1003,7 @@
           <fieldset class="pb-group">
             <legend class="pb-sr">Colors</legend>
             <div class="pb-colors">
-              <label class="pb-swatch">
+              <label class="pb-swatch" data-hide-full>
                 <input class="pb-color" type="color" data-bind="bgColor">
                 <span>Background</span>
               </label>
@@ -1037,11 +1037,11 @@
               Highlight changes the color of *text* wrapped in stars in the
               body text.
             </p>
-            <label class="pb-check">
+            <label class="pb-check" data-hide-full>
               <input type="checkbox" data-bind="bgGradient">
               <span>Gradient background</span>
             </label>
-            <p class="pb-group__hint">
+            <p class="pb-group__hint" data-hide-full>
               Fills the text side behind the pattern. Split style only.
             </p>
             <div class="pb-subgroup" id="group-gradient">
