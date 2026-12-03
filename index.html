@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta
+    name="description"
+    content="Build 1920x600 desktop and 800x800 mobile promo banners."
+  >
+  <title>Promo Banner Tool</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"
+    rel="stylesheet"
+  >
+  <!-- Banner fonts -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@400;500;600;700;800&family=Cinzel:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@300;400;500;600;700&family=Crimson+Text:wght@400;600;700&family=DM+Serif+Display&family=Fraunces:wght@300;400;500;600;700;800&family=IBM+Plex+Serif:wght@300;400;500;600;700&family=Libre+Baskerville:wght@400;700&family=Lora:wght@400;500;600;700&family=Marcellus&family=Noto+Serif:wght@300;400;500;600;700;800&family=Playfair+Display:wght@400;500;600;700;800&family=PT+Serif:wght@400;700&display=swap"
+    rel="stylesheet"
+  >
+  <link
+    href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700;800&family=Barlow+Condensed:wght@300;400;500;600;700;800&family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700;800&family=Figtree:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800&family=Jost:wght@300;400;500;600;700;800&family=Lato:wght@300;400;700&family=Manrope:wght@300;400;500;600;700;800&family=Montserrat:wght@300;400;500;600;700;800&family=Noto+Sans:wght@300;400;500;600;700;800&family=Open+Sans:wght@300;400;500;600;700;800&family=Oswald:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600;700;800&family=Raleway:wght@300;400;500;600;700;800&family=Roboto:wght@300;400;500;600;700;800&family=Work+Sans:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  >
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="pb">
+
+  <a class="pb-skip" href="#stage">Skip to previews</a>
+
+  <!-- TOOLBAR -->
+  <header class="pb-bar">
+    <h1 class="pb-bar__title">
+      <span class="material-symbols-outlined" aria-hidden="true">
+        photo_size_select_large
+      </span>
+      Promo Banner Tool
+    </h1>
+    <div class="pb-bar__actions">
+      <button class="pb-btn" type="button" id="btn-undo"
+        aria-keyshortcuts="Control+Z" disabled>
+        <span class="material-symbols-outlined" aria-hidden="true">
+          undo
+        </span>
+        Undo
+      </button>
+      <button class="pb-btn" type="button" id="btn-redo"
+        aria-keyshortcuts="Control+Y" disabled>
+        <span class="material-symbols-outlined" aria-hidden="true">
+          redo
+        </span>
+        Redo
+      </button>
+      <button class="pb-btn" type="button" id="btn-swap">
+        <span class="material-symbols-outlined" aria-hidden="true">
+          swap_horiz
+        </span>
+        Swap sides
+      </button>
+      <button class="pb-btn" type="button" id="btn-clear-all">
+        <span class="material-symbols-outlined" aria-hidden="true">
+          restart_alt
+        </span>
+        Clear
+      </button>
+      <label class="pb-bar__format" for="ctl-format">
+        <span>Download as</span>
+        <select class="pb-input" id="ctl-format" data-bind="format">
+          <option value="webp">WebP</option>
+          <option value="psd">Photoshop (PSD)</option>
+        </select>
+      </label>
+      <button class="pb-btn pb-btn--primary" type="button" id="btn-download-all">
+        <span class="material-symbols-outlined" aria-hidden="true">
+          download
+        </span>
+        Download both
+      </button>
+    </div>
+  </header>
+
+  <div class="pb-app">
+
+    <!-- CONTROLS -->
+    <aside class="pb-panel" id="panel" aria-label="Banner settings">
+
+      <details class="pb-section" name="pb-settings" open>
+        <summary class="pb-section__summary">
+          <span class="material-symbols-outlined" aria-hidden="true">image</span>
+          <span class="pb-section__title">Image</span>
+          <span
+            class="material-symbols-outlined pb-section__chevron"
+            aria-hidden="true"
+          >expand_more</span>
+        </summary>
+        <div class="pb-section__body">
+          <fieldset class="pb-group">
+            <legend class="pb-sr">Image</legend>
+            <label class="pb-drop" for="ctl-file">
+              <span class="material-symbols-outlined" aria-hidden="true">
+                add_photo_alternate
+              </span>
+              <span class="pb-drop__text">Upload or drop an image</span>
+              <input
+                class="pb-sr"
+                type="file"
+                id="ctl-file"
+                accept="image/*"
+              >
+            </label>
+            <div class="pb-field">
+              <label class="pb-field__label" for="ctl-url">Or image URL</label>
+              <div class="pb-field__inline">
+                <input
+                  class="pb-input"
+                  type="url"
+                  id="ctl-url"
+                  placeholder="https://ik.imagekit.io/..."
+                >
+                <button class="pb-btn" type="button" id="btn-url">Load</button>
+              </div>
+            </div>
+            <button
+              class="pb-btn"
+              type="button"
+              data-ik-open="image"
+              aria-haspopup="dialog"
+            >
+              <span class="material-symbols-outlined" aria-hidden="true">
+                photo_library
+              </span>
+              Choose from ImageKit
+            </button>
+            <button class="pb-btn pb-btn--ghost" type="button" id="btn-clear">
+              Remove image
+            </button>
+          </fieldset>
+
+          <fieldset class="pb-group">
+            <legend class="pb-group__legend">Image crop</legend>
+            <p class="pb-group__note">Desktop</p>
+            <div class="pb-field">
+              <label class="pb-field__label" for="ctl-dfx">
+                Horizontal
+                <output class="pb-field__value" for="ctl-dfx"></output>
+              </label>
+              <input
+                class="pb-range"
+                type="range"
+                id="ctl-dfx"
+                min="0"
+                max="100"
+                data-bind="desktop.focusX"
+                data-unit="%"
+              >
+            </div>
+            <div class="pb-field">
+              <label class="pb-field__label" for="ctl-dfy">
+                Vertical
+                <output class="pb-field__value" for="ctl-dfy"></output>
+              </label>
+              <input
+                class="pb-range"
+                type="range"
+                id="ctl-dfy"
+                min="0"
+                max="100"
+                data-bind="desktop.focusY"
+                data-unit="%"
+              >
+            </div>
+            <div class="pb-field">
+              <label class="pb-field__label" for="ctl-dzoom">
+                Zoom
+                <output class="pb-field__value" for="ctl-dzoom"></output>
+              </label>
+              <input
+                class="pb-range"
+                type="range"
+                id="ctl-dzoom"
+                min="100"
+                max="250"
+                data-bind="desktop.zoom"
+                data-unit="%"
+              >
+            </div>
+            <p class="pb-group__note">Mobile</p>
+            <div class="pb-field">
+              <label class="pb-field__label" for="ctl-mfx">
+                Horizontal
+                <output class="pb-field__value" for="ctl-mfx"></output>
+              </label>
+              <input
+                class="pb-range"
+                type="range"
+                id="ctl-mfx"
+                min="0"
+                max="100"
+                data-bind="mobile.focusX"
+                data-unit="%"
+              >
+            </div>
+            <div class="pb-field">
+              <label class="pb-field__label" for="ctl-mfy">
+                Vertical
+                <output class="pb-field__value" for="ctl-mfy"></output>
+              </label>
+              <input
+                class="pb-range"
+                type="range"
+                id="ctl-mfy"
+                min="0"
+                max="100"
+                data-bind="mobile.focusY"
+                data-unit="%"
+              >
+            </div>
+            <div class="pb-field">
+              <label class="pb-field__label" for="ctl-mzoom">
+                Zoom
+                <output class="pb-field__value" for="ctl-mzoom"></output>
+              </label>
+              <input
+                class="pb-range"
+                type="range"
+                id="ctl-mzoom"
+                min="100"
+                max="250"
+                data-bind="mobile.zoom"
+                data-unit="%"
+              >
+            </div>
+          </fieldset>
+        </div>
+      </details>
+
+      <details class="pb-section" name="pb-settings">
+        <summary class="pb-section__summary">
+          <span class="material-symbols-outlined" aria-hidden="true">dashboard</span>
+          <span class="pb-section__title">Layout</span>
+          <span
+            class="material-symbols-outlined pb-section__chevron"
+            aria-hidden="true"
+          >expand_more</span>
+        </summary>
+        <div class="pb-section__body">
+          <fieldset class="pb-group">
+            <legend class="pb-sr">Layout</legend>
+            <div class="pb-field" role="radiogroup" aria-labelledby="lbl-layout">
+              <span class="pb-field__label" id="lbl-layout">Style</span>
+              <div class="pb-seg">
+                <label class="pb-seg__item">
+                  <input
+                    class="pb-seg__input"
+                    type="radio"
+                    name="layout"
+                    data-bind="layout"
+                    value="split"
+                  >
+                  <span class="pb-seg__label">Split</span>
+                </label>
+                <label class="pb-seg__item">
+                  <input
+                    class="pb-seg__input"
+                    type="radio"
+                    name="layout"
+                    data-bind="layout"
+                    value="full"
+                  >
+                  <span class="pb-seg__label">Full image</span>
+                </label>
+              </div>
+            </div>
+            <div class="pb-field" role="radiogroup" aria-labelledby="lbl-dside">
+              <span class="pb-field__label" id="lbl-dside">
+                Desktop image side
+              </span>
+              <div class="pb-seg">
+                <label class="pb-seg__item">
+                  <input
+                    class="pb-seg__input"
+                    type="radio"
+                    name="desktop.imageSide"
+                    data-bind="desktop.imageSide"
+                    value="start"
+                  >
+                  <span class="pb-seg__label">Left</span>
+                </label>
+                <label class="pb-seg__item">
+                  <input
+                    class="pb-seg__input"
+                    type="radio"
+                    name="desktop.imageSide"
+                    data-bind="desktop.imageSide"
+                    value="end"
+                  >
+                  <span class="pb-seg__label">Right</span>
+                </label>
+              </div>
+            </div>
+            <div class="pb-field" role="radiogroup" aria-labelledby="lbl-mside">
+              <span class="pb-field__label" id="lbl-mside">
+                Mobile image side
+              </span>
+              <div class="pb-seg">
+                <label class="pb-seg__item">
+                  <input
+                    class="pb-seg__input"
+                    type="radio"
+                    name="mobile.imageSide"
+                    data-bind="mobile.imageSide"
+                    value="start"
+                  >
+                  <span class="pb-seg__label">Top</span>
+                </label>
+                <label class="pb-seg__item">
+                  <input
+                    class="pb-seg__input"
+                    type="radio"
+                    name="mobile.imageSide"
+                    data-bind="mobile.imageSide"
+                    value="end"
+                  >
+                  <span class="pb-seg__label">Bottom</span>
+                </label>
+              </div>
+            </div>
+            <div class="pb-field">
+              <label class="pb-field__label" for="ctl-dsplit">
+                Desktop image width
+                <output class="pb-field__value" for="ctl-dsplit"></output>
+              </label>
+              <input
+                class="pb-range"
+                type="range"
+                id="ctl-dsplit"
+                min="25"
+                max="75"
+                data-bind="desktop.split"
+                data-unit="%"
+              >
+            </div>
+            <div class="pb-field">
+              <label class="pb-field__label" for="ctl-msplit">
+                Mobile image height
+                <output class="pb-field__value" for="ctl-msplit"></output>
+              </label>
+              <input
+                class="pb-range"
+                type="range"
+                id="ctl-msplit"
+                min="25"
+                max="75"
+                data-bind="mobile.split"
+                data-unit="%"
+              >
+            </div>
+          </fieldset>
+
+          <fieldset class="pb-group" id="group-overlay">
+            <legend class="pb-group__legend">Full image text</legend>
+            <p class="pb-group__hint">
+              Used with the Full image style. The image width and height
+              sliders set how much room the text side gets.
+            </p>
+            <div class="pb-field" role="radiogroup" aria-labelledby="lbl-ftext">
+              <span class="pb-field__label" id="lbl-ftext">Text position</span>
+              <div class="pb-seg">
+                <label class="pb-seg__item">
+                  <input
+                    class="pb-seg__input"
+                    type="radio"
+                    name="fullText"
+                    data-bind="fullText"
+                    value="center"
+                  >
+                  <span class="pb-seg__label">Left</span>
+                </label>
+                <label class="pb-seg__item">
+                  <input
+                    class="pb-seg__input"
+                    type="radio"
+                    name="fullText"
+                    data-bind="fullText"
+                    value="side"
+                  >
+                  <span class="pb-seg__label">Right</span>
+                </label>
+              </div>
+            </div>
+            <div class="pb-field" role="radiogroup" aria-labelledby="lbl-ostyle">
+              <span class="pb-field__label" id="lbl-ostyle">Overlay</span>
+              <div class="pb-seg">
+                <label class="pb-seg__item">
+                  <input
+                    class="pb-seg__input"
+                    type="radio"
+                    name="overlayStyle"
+                    data-bind="overlayStyle"
+                    value="fade"
+                  >
+                  <span class="pb-seg__label">Fade</span>
+                </label>
+                <label class="pb-seg__item">
+                  <input
+                    class="pb-seg__input"
+                    type="radio"
+                    name="overlayStyle"
+                    data-bind="overlayStyle"
+                    value="solid"
+                  >
+                  <span class="pb-seg__label">Solid</span>
+                </label>
+              </div>
+            </div>
+            <div class="pb-field">
+              <label class="pb-field__label" for="ctl-overlay">
+                Overlay darkness
+                <output class="pb-field__value" for="ctl-overlay"></output>
+              </label>
+              <input
+                class="pb-range"
+                type="range"
+                id="ctl-overlay"
+                min="0"
+                max="95"
+                step="5"
+                data-bind="overlayOpacity"
+                data-unit="%"
+              >
+            </div>
+            <label class="pb-swatch">
+              <input class="pb-color" type="color" data-bind="overlayColor">
+              <span>Overlay color</span>
+            </label>
+          </fieldset>
+
+          <fieldset class="pb-group" id="group-divider">
+            <legend class="pb-group__legend">Divider angle</legend>
+            <div
+              class="pb-shapes"
+              id="shape-list"
+              role="radiogroup"
+              aria-label="Divider shape"
+            ></div>
+            <div class="pb-field">
+              <label class="pb-field__label" for="ctl-angle">
+                Angle
+                <output class="pb-field__value" for="ctl-angle"></output>
+              </label>
+              <input
+                class="pb-range"
+                type="range"
+                id="ctl-angle"
+                min="0"
+                max="35"
+                data-bind="angle"
+                data-unit="°"
+              >
+            </div>
+            <div class="pb-field">
+              <label class="pb-field__label" for="ctl-accent-w">
+                Accent line
+                <output class="pb-field__value" for="ctl-accent-w"></output>
+              </label>
+              <input
+                class="pb-range"
+                type="range"
+                id="ctl-accent-w"
+                min="0"
+                max="30"
+                data-bind="accentWidth"
+                data-unit="px"
+              >
+            </div>
+            <label class="pb-swatch">
+              <input class="pb-color" type="color" data-bind="accentColor">
+              <span>Accent line color</span>
+            </label>
+          </fieldset>
+
+          <fieldset class="pb-group" id="group-textbg">
+            <legend class="pb-group__legend">Text side background</legend>
+            <div class="pb-field" role="radiogroup" aria-labelledby="lbl-bgtype">
+              <span class="pb-field__label" id="lbl-bgtype">Type</span>
+              <div class="pb-seg pb-seg--three">
+                <label class="pb-seg__item">
+                  <input
+                    class="pb-seg__input"
+                    type="radio"
+                    name="bgType"
+                    data-bind="bgType"
+                    value="color"
+                  >
+                  <span class="pb-seg__label">Color</span>
+                </label>
+                <label class="pb-seg__item">
+                  <input
+                    class="pb-seg__input"
+                    type="radio"
+                    name="bgType"
+                    data-bind="bgType"
+                    value="pattern"
+                  >
+                  <span class="pb-seg__label">Pattern</span>
+                </label>
+                <label class="pb-seg__item">
+                  <input
+                    class="pb-seg__input"
+                    type="radio"
+                    name="bgType"
+                    data-bind="bgType"
+                    value="image"
+                  >
+                  <span class="pb-seg__label">Image</span>
+                </label>
+              </div>
+            </div>
+            <p class="pb-group__hint">
+              The base color comes from Colors &gt; Background. Turn on
+              Gradient background there for a gradient.
+            </p>
+
+            <div class="pb-subgroup" data-show="pattern">
+              <p class="pb-group__note" id="lbl-patterns">Everyday</p>
+              <div
+                class="pb-shapes"
+                id="pattern-list"
+                role="radiogroup"
+                aria-labelledby="lbl-patterns"
+              ></div>
+              <p class="pb-group__note" id="lbl-holiday">Holiday</p>
+              <div
+                class="pb-shapes"
+                id="holiday-list"
+                role="radiogroup"
+                aria-labelledby="lbl-holiday"
+              ></div>
+              <label class="pb-swatch">
+                <input class="pb-color" type="color" data-bind="patternColor">
+                <span>Pattern color</span>
+              </label>
+              <div class="pb-field">
+                <label class="pb-field__label" for="ctl-pat-opacity">
+                  Pattern strength
+                  <output class="pb-field__value" for="ctl-pat-opacity"></output>
+                </label>
+                <input
+                  class="pb-range"
+                  type="range"
+                  id="ctl-pat-opacity"
+                  min="5"
+                  max="100"
+                  step="5"
+                  data-bind="patternOpacity"
+                  data-unit="%"
+                >
+              </div>
+              <div class="pb-field">
+                <label class="pb-field__label" for="ctl-pat-size">
+                  Pattern size
+                  <output class="pb-field__value" for="ctl-pat-size"></output>
+                </label>
+                <input
+                  class="pb-range"
+                  type="range"
+                  id="ctl-pat-size"
+                  min="50"
+                  max="250"
+                  step="10"
+                  data-bind="patternScale"
+                  data-unit="%"
+                >
+              </div>
+            </div>
+
+            <div class="pb-subgroup" data-show="image">
+              <label class="pb-drop pb-drop--small" for="ctl-bg-file">
+                <span class="material-symbols-outlined" aria-hidden="true">
+                  wallpaper
+                </span>
+                <span class="pb-drop__text">Upload a background image</span>
+                <input
+                  class="pb-sr"
+                  type="file"
+                  id="ctl-bg-file"
+                  accept="image/*"
+                >
+              </label>
+              <div class="pb-field">
+                <label class="pb-field__label" for="ctl-bg-over">
+                  Color over image
+                  <output class="pb-field__value" for="ctl-bg-over"></output>
+                </label>
+                <input
+                  class="pb-range"
+                  type="range"
+                  id="ctl-bg-over"
+                  min="0"
+                  max="95"
+                  step="5"
+                  data-bind="bgImageOverlay"
+                  data-unit="%"
+                >
+              </div>
+              <button
+                class="pb-btn pb-btn--ghost"
+                type="button"
+                id="btn-clear-bg"
+              >
+                Remove background image
+              </button>
+            </div>
+          </fieldset>
+        </div>
+      </details>
+
+      <details class="pb-section" name="pb-settings">
+        <summary class="pb-section__summary">
+          <span class="material-symbols-outlined" aria-hidden="true">text_fields</span>
+          <span class="pb-section__title">Text</span>
+          <span
+            class="material-symbols-outlined pb-section__chevron"
+            aria-hidden="true"
+          >expand_more</span>
+        </summary>
+        <div class="pb-section__body">
+          <fieldset class="pb-group">
+            <legend class="pb-sr">Text</legend>
+            <div class="pb-field">
+              <label class="pb-field__label" for="ctl-eyebrow">Eyebrow</label>
+              <input
+                class="pb-input"
+                type="text"
+                id="ctl-eyebrow"
+                data-bind="eyebrow"
+              >
+            </div>
+            <div class="pb-field">
+              <label class="pb-field__label" for="ctl-headline">Headline</label>
+              <textarea
+                class="pb-input pb-input--area"
+                id="ctl-headline"
+                rows="2"
+                data-bind="headline"
+              ></textarea>
+            </div>
+            <div class="pb-field">
+              <label class="pb-field__label" for="ctl-body">Body text</label>
+              <textarea
+                class="pb-input pb-input--area"
+                id="ctl-body"
+                rows="3"
+                data-bind="body"
+                aria-describedby="hint-body"
+              ></textarea>
+              <p class="pb-group__hint" id="hint-body">
+                Wrap words in *stars* to highlight them.
+              </p>
+            </div>
+            <div class="pb-field">
+              <label class="pb-field__label" for="ctl-button">Button text</label>
+              <input
+                class="pb-input"
+                type="text"
+                id="ctl-button"
+                data-bind="button"
+              >
+            </div>
+            <label class="pb-check">
+              <input type="checkbox" data-bind="showButton">
+              <span>Show button</span>
+            </label>
+            <div class="pb-field">
+              <label class="pb-field__label" for="ctl-radius">Button shape</label>
+              <select class="pb-input" id="ctl-radius" data-bind="btnShape">
+                <option value="square">Square</option>
+                <option value="rounded">Rounded</option>
+                <option value="pill">Pill</option>
+              </select>
+            </div>
+            <label class="pb-check">
+              <input type="checkbox" data-bind="mobileBody">
+              <span>Show body text on mobile</span>
+            </label>
+            <label class="pb-check">
+              <input type="checkbox" data-bind="eyebrowUpper">
+              <span>Uppercase eyebrow</span>
+            </label>
+            <label class="pb-check">
+              <input type="checkbox" data-bind="autoFit">
+              <span>Shrink text to fit</span>
+            </label>
+            <div class="pb-field" role="radiogroup" aria-labelledby="lbl-align">
+              <span class="pb-field__label" id="lbl-align">Alignment</span>
+              <div class="pb-seg pb-seg--three">
+                <label class="pb-seg__item">
+                  <input
+                    class="pb-seg__input"
+                    type="radio"
+                    name="align"
+                    data-bind="align"
+                    value="left"
+                  >
+                  <span class="pb-seg__label">Left</span>
+                </label>
+                <label class="pb-seg__item">
+                  <input
+                    class="pb-seg__input"
+                    type="radio"
+                    name="align"
+                    data-bind="align"
+                    value="center"
+                  >
+                  <span class="pb-seg__label">Center</span>
+                </label>
+                <label class="pb-seg__item">
+                  <input
+                    class="pb-seg__input"
+                    type="radio"
+                    name="align"
+                    data-bind="align"
+                    value="right"
+                  >
+                  <span class="pb-seg__label">Right</span>
+                </label>
+              </div>
+            </div>
+            <div class="pb-field">
+              <label class="pb-field__label" for="ctl-scale">
+                Text size
+                <output class="pb-field__value" for="ctl-scale"></output>
+              </label>
+              <input
+                class="pb-range"
+                type="range"
+                id="ctl-scale"
+                min="60"
+                max="150"
+                step="5"
+                data-bind="textScale"
+                data-unit="%"
+              >
+            </div>
+            <div class="pb-field">
+              <label class="pb-field__label" for="ctl-gap">
+                Text block spacing
+                <output class="pb-field__value" for="ctl-gap"></output>
+              </label>
+              <input
+                class="pb-range"
+                type="range"
+                id="ctl-gap"
+                min="0"
+                max="200"
+                step="5"
+                data-bind="stackGap"
+                data-unit="%"
+              >
+            </div>
+            <div class="pb-field">
+              <label class="pb-field__label" for="ctl-shadow">
+                Text shadow
+                <output class="pb-field__value" for="ctl-shadow"></output>
+              </label>
+              <input
+                class="pb-range"
+                type="range"
+                id="ctl-shadow"
+                min="0"
+                max="100"
+                step="5"
+                data-bind="textShadow"
+                data-unit="%"
+              >
+            </div>
+          </fieldset>
+
+          <fieldset class="pb-group">
+            <legend class="pb-group__legend">Fonts</legend>
+            <div class="pb-field">
+              <label class="pb-field__label" for="ctl-hfont">Headings</label>
+              <select class="pb-input" id="ctl-hfont" data-bind="headingFont">
+                <optgroup label="Serif">
+                  <option>Bodoni Moda</option>
+                  <option>Cinzel</option>
+                  <option>Cormorant Garamond</option>
+                  <option>Crimson Text</option>
+                  <option>DM Serif Display</option>
+                  <option>Fraunces</option>
+                  <option>IBM Plex Serif</option>
+                  <option>Libre Baskerville</option>
+                  <option>Lora</option>
+                  <option>Marcellus</option>
+                  <option>Noto Serif</option>
+                  <option>Playfair Display</option>
+                  <option>PT Serif</option>
+                </optgroup>
+                <optgroup label="Sans serif">
+                  <option>Archivo</option>
+                  <option>Barlow Condensed</option>
+                  <option>Bebas Neue</option>
+                  <option>DM Sans</option>
+                  <option>Figtree</option>
+                  <option>Inter</option>
+                  <option>Jost</option>
+                  <option>Lato</option>
+                  <option>Manrope</option>
+                  <option>Montserrat</option>
+                  <option>Noto Sans</option>
+                  <option>Open Sans</option>
+                  <option>Oswald</option>
+                  <option>Outfit</option>
+                  <option>Poppins</option>
+                  <option>Raleway</option>
+                  <option>Roboto</option>
+                  <option>Work Sans</option>
+                </optgroup>
+              </select>
+            </div>
+            <div class="pb-field">
+              <label class="pb-field__label" for="ctl-hweight">
+                Headings weight
+              </label>
+              <select
+                class="pb-input"
+                id="ctl-hweight"
+                data-bind="headingWeight"
+                data-weight-of="headingFont"
+              ></select>
+            </div>
+            <div class="pb-field">
+              <label class="pb-field__label" for="ctl-bfont">Body</label>
+              <select class="pb-input" id="ctl-bfont" data-bind="bodyFont">
+                <optgroup label="Serif">
+                  <option>Bodoni Moda</option>
+                  <option>Cinzel</option>
+                  <option>Cormorant Garamond</option>
+                  <option>Crimson Text</option>
+                  <option>DM Serif Display</option>
+                  <option>Fraunces</option>
+                  <option>IBM Plex Serif</option>
+                  <option>Libre Baskerville</option>
+                  <option>Lora</option>
+                  <option>Marcellus</option>
+                  <option>Noto Serif</option>
+                  <option>Playfair Display</option>
+                  <option>PT Serif</option>
+                </optgroup>
+                <optgroup label="Sans serif">
+                  <option>Archivo</option>
+                  <option>Barlow Condensed</option>
+                  <option>Bebas Neue</option>
+                  <option>DM Sans</option>
+                  <option>Figtree</option>
+                  <option>Inter</option>
+                  <option>Jost</option>
+                  <option>Lato</option>
+                  <option>Manrope</option>
+                  <option>Montserrat</option>
+                  <option>Noto Sans</option>
+                  <option>Open Sans</option>
+                  <option>Oswald</option>
+                  <option>Outfit</option>
+                  <option>Poppins</option>
+                  <option>Raleway</option>
+                  <option>Roboto</option>
+                  <option>Work Sans</option>
+                </optgroup>
+              </select>
+            </div>
+            <div class="pb-field">
+              <label class="pb-field__label" for="ctl-bweight">
+                Body weight
+              </label>
+              <select
+                class="pb-input"
+                id="ctl-bweight"
+                data-bind="bodyWeight"
+                data-weight-of="bodyFont"
+              ></select>
+            </div>
+          </fieldset>
+        </div>
+      </details>
+
+      <details class="pb-section" name="pb-settings">
+        <summary class="pb-section__summary">
+          <span class="material-symbols-outlined" aria-hidden="true">branding_watermark</span>
+          <span class="pb-section__title">Logo</span>
+          <span
+            class="material-symbols-outlined pb-section__chevron"
+            aria-hidden="true"
+          >expand_more</span>
+        </summary>
+        <div class="pb-section__body">
+          <fieldset class="pb-group">
+            <legend class="pb-sr">Logo</legend>
+            <label class="pb-drop pb-drop--small" for="ctl-logo">
+              <span class="material-symbols-outlined" aria-hidden="true">
+                branding_watermark
+              </span>
+              <span class="pb-drop__text">Upload a logo (PNG or SVG file)</span>
+              <input
+                class="pb-sr"
+                type="file"
+                id="ctl-logo"
+                accept="image/*"
+              >
+            </label>
+            <button
+              class="pb-btn"
+              type="button"
+              data-ik-open="logo"
+              aria-haspopup="dialog"
+            >
+              <span class="material-symbols-outlined" aria-hidden="true">
+                photo_library
+              </span>
+              Choose logo from ImageKit
+            </button>
+            <div class="pb-field">
+              <label class="pb-field__label" for="ctl-logo-size">
+                Logo size
+                <output class="pb-field__value" for="ctl-logo-size"></output>
+              </label>
+              <input
+                class="pb-range"
+                type="range"
+                id="ctl-logo-size"
+                min="50"
+                max="400"
+                step="5"
+                data-bind="logoScale"
+                data-unit="%"
+              >
+            </div>
+            <div class="pb-field" role="radiogroup" aria-labelledby="lbl-lpos">
+              <span class="pb-field__label" id="lbl-lpos">Logo position</span>
+              <div class="pb-seg">
+                <label class="pb-seg__item">
+                  <input
+                    class="pb-seg__input"
+                    type="radio"
+                    name="logoPosition"
+                    data-bind="logoPosition"
+                    value="above"
+                  >
+                  <span class="pb-seg__label">Above text</span>
+                </label>
+                <label class="pb-seg__item">
+                  <input
+                    class="pb-seg__input"
+                    type="radio"
+                    name="logoPosition"
+                    data-bind="logoPosition"
+                    value="below"
+                  >
+                  <span class="pb-seg__label">Below text</span>
+                </label>
+              </div>
+            </div>
+            <div class="pb-field" role="radiogroup" aria-labelledby="lbl-lalign">
+              <span class="pb-field__label" id="lbl-lalign">Logo alignment</span>
+              <div class="pb-seg pb-seg--four">
+                <label class="pb-seg__item">
+                  <input
+                    class="pb-seg__input"
+                    type="radio"
+                    name="logoAlign"
+                    data-bind="logoAlign"
+                    value="text"
+                  >
+                  <span class="pb-seg__label">Text</span>
+                </label>
+                <label class="pb-seg__item">
+                  <input
+                    class="pb-seg__input"
+                    type="radio"
+                    name="logoAlign"
+                    data-bind="logoAlign"
+                    value="left"
+                  >
+                  <span class="pb-seg__label">Left</span>
+                </label>
+                <label class="pb-seg__item">
+                  <input
+                    class="pb-seg__input"
+                    type="radio"
+                    name="logoAlign"
+                    data-bind="logoAlign"
+                    value="center"
+                  >
+                  <span class="pb-seg__label">Center</span>
+                </label>
+                <label class="pb-seg__item">
+                  <input
+                    class="pb-seg__input"
+                    type="radio"
+                    name="logoAlign"
+                    data-bind="logoAlign"
+                    value="right"
+                  >
+                  <span class="pb-seg__label">Right</span>
+                </label>
+              </div>
+            </div>
+            <label class="pb-check">
+              <input type="checkbox" data-bind="logoWhite">
+              <span>Make logo white</span>
+            </label>
+            <label class="pb-check">
+              <input type="checkbox" data-bind="mobileLogo">
+              <span>Show logo on mobile</span>
+            </label>
+            <button
+              class="pb-btn pb-btn--ghost"
+              type="button"
+              id="btn-clear-logo"
+            >
+              Remove logo
+            </button>
+          </fieldset>
+        </div>
+      </details>
+
+      <details class="pb-section" name="pb-settings">
+        <summary class="pb-section__summary">
+          <span class="material-symbols-outlined" aria-hidden="true">palette</span>
+          <span class="pb-section__title">Colors</span>
+          <span
+            class="material-symbols-outlined pb-section__chevron"
+            aria-hidden="true"
+          >expand_more</span>
+        </summary>
+        <div class="pb-section__body">
+          <fieldset class="pb-group">
+            <legend class="pb-sr">Colors</legend>
+            <div class="pb-colors">
+              <label class="pb-swatch">
+                <input class="pb-color" type="color" data-bind="bgColor">
+                <span>Background</span>
+              </label>
+              <label class="pb-swatch">
+                <input class="pb-color" type="color" data-bind="eyebrowColor">
+                <span>Eyebrow</span>
+              </label>
+              <label class="pb-swatch">
+                <input class="pb-color" type="color" data-bind="headingColor">
+                <span>Headline</span>
+              </label>
+              <label class="pb-swatch">
+                <input class="pb-color" type="color" data-bind="bodyColor">
+                <span>Body</span>
+              </label>
+              <label class="pb-swatch">
+                <input class="pb-color" type="color" data-bind="highlightColor"
+                  aria-describedby="hint-highlight">
+                <span>Highlight</span>
+              </label>
+              <label class="pb-swatch">
+                <input class="pb-color" type="color" data-bind="btnBg">
+                <span>Button</span>
+              </label>
+              <label class="pb-swatch">
+                <input class="pb-color" type="color" data-bind="btnText">
+                <span>Button text</span>
+              </label>
+            </div>
+            <p class="pb-group__hint" id="hint-highlight">
+              Highlight changes the color of *text* wrapped in stars in the
+              body text.
+            </p>
+            <label class="pb-check">
+              <input type="checkbox" data-bind="bgGradient">
+              <span>Gradient background</span>
+            </label>
+            <div class="pb-subgroup" id="group-gradient">
+              <label class="pb-swatch">
+                <input class="pb-color" type="color" data-bind="bgColor2">
+                <span>Gradient end color</span>
+              </label>
+              <div class="pb-field">
+                <label class="pb-field__label" for="ctl-grad-angle">
+                  Gradient direction
+                  <output class="pb-field__value" for="ctl-grad-angle"></output>
+                </label>
+                <input
+                  class="pb-range"
+                  type="range"
+                  id="ctl-grad-angle"
+                  min="0"
+                  max="360"
+                  step="15"
+                  data-bind="bgAngle"
+                  data-unit="°"
+                >
+              </div>
+            </div>
+          </fieldset>
+        </div>
+      </details>
+    </aside>
+
+    <!-- PREVIEWS -->
+    <main class="pb-stage" id="stage" aria-label="Banner previews">
+      <figure class="pb-preview">
+        <figcaption class="pb-preview__caption">
+          <span class="pb-preview__name">Desktop 1920 x 600</span>
+          <span class="pb-preview__warn" id="warn-desktop" hidden>
+            Text is tight. Lower text size or widen the text side.
+          </span>
+          <button class="pb-btn" type="button" data-download="desktop">
+            <span class="material-symbols-outlined" aria-hidden="true">
+              download
+            </span>
+            Desktop
+          </button>
+        </figcaption>
+        <canvas
+          class="pb-preview__canvas"
+          id="canvas-desktop"
+          width="1920"
+          height="600"
+          role="img"
+          aria-label="Desktop banner preview"
+        ></canvas>
+      </figure>
+
+      <figure class="pb-preview pb-preview--mobile">
+        <figcaption class="pb-preview__caption">
+          <span class="pb-preview__name">Mobile 800 x 800</span>
+          <span class="pb-preview__warn" id="warn-mobile" hidden>
+            Text is tight. Lower text size or shrink the image.
+          </span>
+          <button class="pb-btn" type="button" data-download="mobile">
+            <span class="material-symbols-outlined" aria-hidden="true">
+              download
+            </span>
+            Mobile
+          </button>
+        </figcaption>
+        <canvas
+          class="pb-preview__canvas"
+          id="canvas-mobile"
+          width="800"
+          height="800"
+          role="img"
+          aria-label="Mobile banner preview"
+        ></canvas>
+      </figure>
+
+      <p class="pb-status" id="status" role="status" aria-live="polite"></p>
+    </main>
+  </div>
+
+  <!-- IMAGEKIT PICKER -->
+  <dialog class="ik-picker" id="ik-picker" aria-labelledby="ik-title">
+    <div class="ik-picker__head">
+      <h2 class="ik-picker__title" id="ik-title">Choose from ImageKit</h2>
+      <button
+        class="pb-btn ik-picker__close"
+        type="button"
+        id="ik-close"
+        aria-label="Close ImageKit picker"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">
+          close
+        </span>
+      </button>
+    </div>
+    <label class="ik-picker__search" for="ik-search">
+      <span class="pb-sr">Search all folders by file name</span>
+      <span class="material-symbols-outlined" aria-hidden="true">search</span>
+      <input
+        class="pb-input"
+        type="search"
+        id="ik-search"
+        placeholder="Search all folders"
+        autocomplete="off"
+        spellcheck="false"
+      >
+    </label>
+    <div class="ik-picker__body">
+      <ul class="ik-picker__folders" id="ik-folders" aria-label="Folders">
+      </ul>
+      <div class="ik-picker__main">
+        <p class="ik-picker__count" id="ik-count" role="status"></p>
+        <ul class="ik-picker__grid" id="ik-grid" aria-label="ImageKit images">
+        </ul>
+      </div>
+    </div>
+  </dialog>
+
+  <!--ImageKit library (shared with Design Studio)-->
+  <script src="../design-studio/image-library.js"></script>
+
+  <!--Component JS-->
+  <script src="script.js"></script>
+</body>
+</html>
