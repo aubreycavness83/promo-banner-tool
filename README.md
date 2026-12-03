@@ -7,6 +7,18 @@ A browser tool for building promo banners in two sizes at once:
 
 It runs on plain HTML, CSS, and vanilla JavaScript. There is no build step and nothing to install.
 
+## Docs
+
+| File | For |
+| --- | --- |
+| [START-HERE.md](START-HERE.md) | First steps |
+| [runbook.md](runbook.md) | Every feature, step by step |
+| [architecture.md](architecture.md) | How the code works |
+| [roadmap.md](roadmap.md) | What's shipped and what's next |
+| [security.md](security.md) | Security concerns and status |
+| [defect-register.md](defect-register.md) | Bugs found and how they were fixed |
+| [CLAUDE.md](CLAUDE.md) | Rules for Claude when changing the tool |
+
 ## Getting started
 
 1. Clone the repo.

@@ -832,7 +832,7 @@
     const boldStyle = {
       ...style,
       font: {name: psFontName(family, spec.boldWeight || 700)},
-      fillColor: hexToRgb(spec.highlight),
+      fillColor: hexToRgb(spec.highlight || color),
     };
     const styleRuns = runs ? runs
         .filter(({length}) => length > 0)
@@ -2381,10 +2381,15 @@
         announce(`Downloaded ${link.download}.`);
         return true;
       } catch (err) {
-        announce(err && err.message === PSD_LOAD_ERROR ?
-          "Could not load the Photoshop exporter. Check your connection." :
-          "Export blocked by the image host. " +
-          "Save the image and upload the file instead.");
+        const messages = {
+          [PSD_LOAD_ERROR]: "Could not load the Photoshop exporter. " +
+            "Check your connection.",
+          SecurityError: "Export blocked by the image host. " +
+            "Save the image and upload the file instead.",
+        };
+        const {name = "", message = ""} = err || {};
+        announce(messages[message] || messages[name] ||
+          `Export failed: ${message || "unknown error"}.`);
         return false;
       }
     }
