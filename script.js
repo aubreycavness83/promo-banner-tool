@@ -334,6 +334,11 @@
       localStorage.setItem(key, value);
       return true;
     } catch (err) {
+      try {
+        localStorage.removeItem(key);
+      } catch (removeErr) {
+        return false;
+      }
       return false;
     }
   }
@@ -1561,7 +1566,7 @@
     const isX = axis === "x";
     const main = isX ? width : height;
     const textAtStart = state.fullText === "start";
-    const textLen = ((100 - side.split) / 100) * main;
+    const textLen = (side.split / 100) * main;
     const m0 = textAtStart ? 0 : main - textLen;
     const centered = state.fullText === "center";
     const textRect = (() => {
@@ -1990,6 +1995,11 @@
           el.hidden = hide;
         });
       });
+      const part = isFull ? "overlay" : "image";
+      document.getElementById("lbl-dsplit").textContent =
+        `Desktop ${part} width`;
+      document.getElementById("lbl-msplit").textContent =
+        `Mobile ${part} height`;
       angleInput.disabled = state.shape === "straight";
       gradientGroup.hidden = !state.bgGradient || isFull;
       textBgGroup.querySelectorAll("[data-show]").forEach((el) => {
@@ -2577,6 +2587,13 @@
       await useImageUrl(url, "Image loaded from URL.");
     });
 
+    urlInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        document.getElementById("btn-url").click();
+      }
+    });
+
     initImageKitPicker();
 
     document.getElementById("btn-clear").addEventListener("click", () => {
@@ -2589,29 +2606,36 @@
       announce("Image removed.");
     });
 
+    /**
+     * Reads a background image file and keeps it.
+     * @param {?File} file The chosen file.
+     */
+    function readBg(file) {
+      if (!file || !file.type.startsWith("image/")) {
+        announce("Choose an image file for the background.");
+        return;
+      }
+      const reader = new FileReader();
+      reader.addEventListener("load", async () => {
+        const dataUrl = String(reader.result);
+        try {
+          bgImage = await loadImage(dataUrl, false);
+        } catch (err) {
+          announce("Could not read that background file.");
+          return;
+        }
+        requestRender();
+        const kept = storeItem(BG_KEY, dataUrl);
+        announce(kept ? `Background loaded: ${file.name}.` :
+          "Background loaded. Too large to keep after a reload.");
+      }, {once: true});
+      reader.readAsDataURL(file);
+    }
+
     document.getElementById("ctl-bg-file").addEventListener("change",
         ({target}) => {
-          const [file] = target.files;
+          readBg(target.files[0]);
           target.value = "";
-          if (!file || !file.type.startsWith("image/")) {
-            announce("Choose an image file for the background.");
-            return;
-          }
-          const reader = new FileReader();
-          reader.addEventListener("load", async () => {
-            const dataUrl = String(reader.result);
-            try {
-              bgImage = await loadImage(dataUrl, false);
-            } catch (err) {
-              announce("Could not read that background file.");
-              return;
-            }
-            requestRender();
-            const kept = storeItem(BG_KEY, dataUrl);
-            announce(kept ? `Background loaded: ${file.name}.` :
-              "Background loaded. Too large to keep after a reload.");
-          }, {once: true});
-          reader.readAsDataURL(file);
         });
 
     document.getElementById("btn-clear-bg").addEventListener("click", () => {
@@ -2665,18 +2689,32 @@
       downloadAll.disabled = false;
     });
 
-    [stage, document.querySelector(".pb-drop")].forEach((zone) => {
-      zone.addEventListener("dragover", (event) => {
+    ["dragover", "drop"].forEach((type) => {
+      document.addEventListener(type, (event) => {
         event.preventDefault();
-        stage.classList.add("pb-stage--drop");
+      });
+    });
+
+    const dropZones = [
+      {zone: stage, read: readFile},
+      {zone: document.querySelector('[for="ctl-file"]'), read: readFile},
+      {zone: document.querySelector('[for="ctl-logo"]'), read: readLogo},
+      {zone: document.querySelector('[for="ctl-bg-file"]'), read: readBg},
+    ];
+    dropZones.forEach(({zone, read}) => {
+      const highlight = read === readFile ? stage : zone;
+      const cls = read === readFile ? "pb-stage--drop" : "pb-drop--active";
+      zone.addEventListener("dragover", () => {
+        highlight.classList.add(cls);
       });
       zone.addEventListener("dragleave", () => {
-        stage.classList.remove("pb-stage--drop");
+        highlight.classList.remove(cls);
       });
       zone.addEventListener("drop", (event) => {
+        event.stopPropagation();
         event.preventDefault();
-        stage.classList.remove("pb-stage--drop");
-        readFile(event.dataTransfer.files[0]);
+        highlight.classList.remove(cls);
+        read(event.dataTransfer.files[0]);
       });
     });
 
