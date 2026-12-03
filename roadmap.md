@@ -44,6 +44,12 @@ Make matching desktop and mobile promo banners fast, without opening Photoshop, 
 - Failed photo saves no longer restore an older photo.
 - Enter loads the image URL.
 
+### v5: PSD export fix and docs (2026-12-03)
+
+- PSD export works again. The button text layer crashed every export (DEF-015).
+- Export errors name the real cause.
+- Added START-HERE, runbook, architecture, roadmap, security, defect register and CLAUDE.md.
+
 ## Next up
 
 1. **Copy the ImageKit list automatically.** A small script that copies `design-studio/image-library.js` here and pushes, so the two tools never drift.
