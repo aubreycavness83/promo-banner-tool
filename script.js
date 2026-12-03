@@ -141,7 +141,6 @@
   const scratchCtxs = new Map();
   let measureCtx = null;
   const MOBILE_SLOPE = 0.5;
-  const FIT_STEPS = [1, 0.95, 0.9, 0.85, 0.8, 0.75, 0.7, 0.65, 0.6];
 
   const FORMATS = {
     desktop: {
@@ -218,7 +217,6 @@
     showButton: true,
     mobileBody: true,
     eyebrowUpper: true,
-    autoFit: true,
     align: "left",
     textScale: 100,
     textShadow: 0,
@@ -233,7 +231,7 @@
     headingWeight: "700",
     bodyWeight: "400",
     layout: "split",
-    fullText: "side",
+    fullText: "end",
     overlayStyle: "fade",
     overlayOpacity: 70,
     overlayColor: "#0b1620",
@@ -312,6 +310,12 @@
       }
       if (!(merged.format in MIME)) {
         merged.format = base.format;
+      }
+      if (merged.fullText === "side") {
+        merged.fullText = merged.desktop.imageSide === "end" ? "start" : "end";
+      }
+      if (!["start", "center", "end"].includes(merged.fullText)) {
+        merged.fullText = base.fullText;
       }
       return {...merged, version: base.version};
     } catch (err) {
@@ -932,13 +936,8 @@
     const cw = Math.max(Math.min(maxText, rect.w - padX * 2), 80);
     const room = rect.h - padY * 2;
     const base = state.textScale / 100;
-    const steps = state.autoFit ? FIT_STEPS : [1];
-    const mctx = getMeasureCtx();
-    const measure = (k) => measureStack(mctx, state, key, k, cw, logo);
-    const fits = steps
-        .map((step) => measure(base * step))
-        .find(({total}) => total <= room);
-    const stack = fits || measure(base * steps[steps.length - 1]);
+    const stack = measureStack(getMeasureCtx(), state, key, base, cw, logo);
+    const fits = stack.total <= room;
 
     const {align} = state;
     const boxLeft = (() => {
@@ -1561,7 +1560,7 @@
     const full = {x: 0, y: 0, w: width, h: height};
     const isX = axis === "x";
     const main = isX ? width : height;
-    const textAtStart = side.imageSide === "end";
+    const textAtStart = state.fullText === "start";
     const textLen = ((100 - side.split) / 100) * main;
     const m0 = textAtStart ? 0 : main - textLen;
     const centered = state.fullText === "center";
@@ -1582,6 +1581,10 @@
       drawPlaceholder(imageCtx, full);
     }
 
+    const textState = centered ? {...state, align: "center"} : state;
+    if (state.overlayStyle === "none") {
+      return drawText(target, textState, key, textRect, logo);
+    }
     const ctx = target.get("Overlay");
     const alpha = state.overlayOpacity / 100;
     const solid = hexToRgba(state.overlayColor, alpha);
@@ -1610,7 +1613,7 @@
     }
     ctx.fillRect(0, 0, width, height);
 
-    return drawText(target, state, key, textRect, logo);
+    return drawText(target, textState, key, textRect, logo);
   }
 
   /**
@@ -1974,6 +1977,9 @@
       dividerGroup.hidden = isFull;
       textBgGroup.hidden = isFull;
       overlayGroup.hidden = !isFull;
+      overlayGroup.querySelectorAll("[data-overlay-only]").forEach((el) => {
+        el.hidden = state.overlayStyle === "none";
+      });
       angleInput.disabled = state.shape === "straight";
       gradientGroup.hidden = !state.bgGradient;
       textBgGroup.querySelectorAll("[data-show]").forEach((el) => {
@@ -2519,6 +2525,9 @@
       const flip = (v) => (v === "start" ? "end" : "start");
       state.desktop.imageSide = flip(state.desktop.imageSide);
       state.mobile.imageSide = flip(state.mobile.imageSide);
+      if (state.fullText !== "center") {
+        state.fullText = flip(state.fullText);
+      }
       syncControls();
       save();
       commit();

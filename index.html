@@ -272,60 +272,6 @@
                 </label>
               </div>
             </div>
-            <div class="pb-field" role="radiogroup" aria-labelledby="lbl-dside">
-              <span class="pb-field__label" id="lbl-dside">
-                Desktop image side
-              </span>
-              <div class="pb-seg">
-                <label class="pb-seg__item">
-                  <input
-                    class="pb-seg__input"
-                    type="radio"
-                    name="desktop.imageSide"
-                    data-bind="desktop.imageSide"
-                    value="start"
-                  >
-                  <span class="pb-seg__label">Left</span>
-                </label>
-                <label class="pb-seg__item">
-                  <input
-                    class="pb-seg__input"
-                    type="radio"
-                    name="desktop.imageSide"
-                    data-bind="desktop.imageSide"
-                    value="end"
-                  >
-                  <span class="pb-seg__label">Right</span>
-                </label>
-              </div>
-            </div>
-            <div class="pb-field" role="radiogroup" aria-labelledby="lbl-mside">
-              <span class="pb-field__label" id="lbl-mside">
-                Mobile image side
-              </span>
-              <div class="pb-seg">
-                <label class="pb-seg__item">
-                  <input
-                    class="pb-seg__input"
-                    type="radio"
-                    name="mobile.imageSide"
-                    data-bind="mobile.imageSide"
-                    value="start"
-                  >
-                  <span class="pb-seg__label">Top</span>
-                </label>
-                <label class="pb-seg__item">
-                  <input
-                    class="pb-seg__input"
-                    type="radio"
-                    name="mobile.imageSide"
-                    data-bind="mobile.imageSide"
-                    value="end"
-                  >
-                  <span class="pb-seg__label">Bottom</span>
-                </label>
-              </div>
-            </div>
             <div class="pb-field">
               <label class="pb-field__label" for="ctl-dsplit">
                 Desktop image width
@@ -361,19 +307,21 @@
           <fieldset class="pb-group" id="group-overlay">
             <legend class="pb-group__legend">Full image text</legend>
             <p class="pb-group__hint">
-              Used with the Full image style. The image width and height
-              sliders set how much room the text side gets.
+              Used with the Full image style. Text area picks which part of
+              the banner holds the text and overlay. Alignment, under Text,
+              lines the text up inside it. On mobile, Left is the top and
+              Right is the bottom.
             </p>
             <div class="pb-field" role="radiogroup" aria-labelledby="lbl-ftext">
-              <span class="pb-field__label" id="lbl-ftext">Text position</span>
-              <div class="pb-seg">
+              <span class="pb-field__label" id="lbl-ftext">Text area</span>
+              <div class="pb-seg pb-seg--three">
                 <label class="pb-seg__item">
                   <input
                     class="pb-seg__input"
                     type="radio"
                     name="fullText"
                     data-bind="fullText"
-                    value="center"
+                    value="start"
                   >
                   <span class="pb-seg__label">Left</span>
                 </label>
@@ -383,7 +331,17 @@
                     type="radio"
                     name="fullText"
                     data-bind="fullText"
-                    value="side"
+                    value="center"
+                  >
+                  <span class="pb-seg__label">Center</span>
+                </label>
+                <label class="pb-seg__item">
+                  <input
+                    class="pb-seg__input"
+                    type="radio"
+                    name="fullText"
+                    data-bind="fullText"
+                    value="end"
                   >
                   <span class="pb-seg__label">Right</span>
                 </label>
@@ -391,7 +349,7 @@
             </div>
             <div class="pb-field" role="radiogroup" aria-labelledby="lbl-ostyle">
               <span class="pb-field__label" id="lbl-ostyle">Overlay</span>
-              <div class="pb-seg">
+              <div class="pb-seg pb-seg--three">
                 <label class="pb-seg__item">
                   <input
                     class="pb-seg__input"
@@ -412,9 +370,19 @@
                   >
                   <span class="pb-seg__label">Solid</span>
                 </label>
+                <label class="pb-seg__item">
+                  <input
+                    class="pb-seg__input"
+                    type="radio"
+                    name="overlayStyle"
+                    data-bind="overlayStyle"
+                    value="none"
+                  >
+                  <span class="pb-seg__label">None</span>
+                </label>
               </div>
             </div>
-            <div class="pb-field">
+            <div class="pb-field" data-overlay-only>
               <label class="pb-field__label" for="ctl-overlay">
                 Overlay darkness
                 <output class="pb-field__value" for="ctl-overlay"></output>
@@ -430,7 +398,7 @@
                 data-unit="%"
               >
             </div>
-            <label class="pb-swatch">
+            <label class="pb-swatch" data-overlay-only>
               <input class="pb-color" type="color" data-bind="overlayColor">
               <span>Overlay color</span>
             </label>
@@ -687,10 +655,6 @@
             <label class="pb-check">
               <input type="checkbox" data-bind="eyebrowUpper">
               <span>Uppercase eyebrow</span>
-            </label>
-            <label class="pb-check">
-              <input type="checkbox" data-bind="autoFit">
-              <span>Shrink text to fit</span>
             </label>
             <div class="pb-field" role="radiogroup" aria-labelledby="lbl-align">
               <span class="pb-field__label" id="lbl-align">Alignment</span>
@@ -1076,6 +1040,9 @@
               <input type="checkbox" data-bind="bgGradient">
               <span>Gradient background</span>
             </label>
+            <p class="pb-group__hint">
+              Fills the text side behind the pattern. Split style only.
+            </p>
             <div class="pb-subgroup" id="group-gradient">
               <label class="pb-swatch">
                 <input class="pb-color" type="color" data-bind="bgColor2">
