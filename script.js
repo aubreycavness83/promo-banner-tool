@@ -2506,6 +2506,10 @@
         }
       })();
       setPath(state, path, value);
+      if (path === "fullText") {
+        state.align = {start: "left", center: "center", end: "right"}[value];
+        syncControls();
+      }
       if (path === "headingFont" || path === "bodyFont") {
         updateWeights();
       }
