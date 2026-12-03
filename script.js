@@ -69,7 +69,6 @@
       match: /ranges|cooking/i},
     {group: "Appliances", name: "Dishwashers", match: /dishwasher/i},
     {group: "Appliances", name: "Laundry", match: /laundry/i},
-    {group: "Appliances", name: "Electronics", match: /electronics/i},
     {group: "Furniture", name: "Living room", match: /living/i},
     {group: "Furniture", name: "Bedroom", match: /furniture\/.*bedroom/i},
     {group: "Furniture", name: "Dining room", match: /dining/i},
@@ -87,10 +86,46 @@
       match: /install|repair|appliances\/service/i},
     {group: "Services", name: "Consultation", match: /consultation/i},
     {group: "Services", name: "Financing", match: /financing/i},
-    {group: "Services", name: "Promotions", match: /promo/i},
     {group: "CI", name: "CI sites", match: /\/ci(-sites)?$/i},
     {group: "CI", name: "CI logos", match: /\/ci\/logos$/i},
   ];
+
+  /** Folders left out of the ImageKit picker. */
+  const EXCLUDED_FOLDERS = new RegExp([
+    "electronics",
+    "promo",
+    "^/dcii/",
+    "^/nmg-bank/generic/other/(email|first-responders)$",
+  ].join("|"), "i");
+
+  /** Brand photo folders, one picker entry per brand. */
+  const BRAND_FOLDER = /^\/nmg-bank\/brands\/[^/]+\/([^/]+)$/i;
+
+  /** Display names for brand slugs that title case gets wrong. */
+  const BRAND_NAMES = {
+    "aspenhome": "aspenhome",
+    "foa": "Furniture of America",
+    "ge": "GE",
+    "kitchenaid": "KitchenAid",
+    "kta": "KTA",
+    "lazboy": "La-Z-Boy",
+    "lg": "LG",
+    "stearns-foster": "Stearns & Foster",
+    "subzero": "Sub-Zero",
+    "tempurpedic": "Tempur-Pedic",
+  };
+
+  /**
+   * Turns a brand folder slug into its display name.
+   * @param {string} slug Folder name, such as "steven-silver".
+   * @return {string} Brand name, such as "Steven Silver".
+   */
+  function brandName(slug) {
+    const key = slug.toLowerCase();
+    return BRAND_NAMES[key] || key.split("-")
+        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(" ");
+  }
 
   /** Logo folders, shown first in the logo picker. */
   const LOGO_CATEGORIES = [
@@ -1749,7 +1784,8 @@
     const raw = data && Array.isArray(data.folders) ? data.folders : [];
     const sources = raw
         .filter((folder) => folder && typeof folder.path === "string" &&
-          Array.isArray(folder.files))
+          Array.isArray(folder.files) &&
+          !EXCLUDED_FOLDERS.test(folder.path))
         .map(({path, files}) => ({
           path,
           files: files.filter((file) => file &&
@@ -1778,6 +1814,18 @@
         files: mergeFiles(matches)};
     });
 
+    const brandMap = sources
+        .filter((folder) => BRAND_FOLDER.test(folder.path))
+        .reduce((map, folder) => {
+          used.add(folder);
+          const name = brandName(folder.path.match(BRAND_FOLDER)[1]);
+          return map.set(name, [...(map.get(name) || []), folder]);
+        }, new Map());
+    const brands = [...brandMap]
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([name, matches]) => ({group: "Brands", name,
+          path: `Brands: ${name}`, files: mergeFiles(matches)}));
+
     const others = sources
         .filter((folder) => !used.has(folder))
         .map((folder) => ({
@@ -1786,7 +1834,7 @@
           name: folder.path.replace(/^\//, ""),
         }));
 
-    return [...categories, ...logos, ...others]
+    return [...categories, ...brands, ...logos, ...others]
         .filter(({files}) => files.length);
   }
 
